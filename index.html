@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Juego Especial 💘</title>
+  <style>
+    /* 🌟 Fondo romántico tipo LEGO */
+    body {
+      font-family: "Comic Sans MS", cursive, sans-serif;
+      background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+      text-align: center;
+      padding: 40px;
+      color: #fff;
+    }
+
+    /* 🌟 Tarjeta tipo bloque LEGO */
+    .card {
+      background: #ff6f91;
+      padding: 30px;
+      border-radius: 15px;
+      max-width: 500px;
+      margin: auto;
+      box-shadow: 6px 6px 0 #ffb3c1;
+      border: 4px solid #fff;
+      position: relative;
+      transition: transform 0.3s;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+    }
+
+    .card::before {
+      content: "❤️";
+      font-size: 40px;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    /* 🌟 Botones estilo LEGO */
+    button {
+      background: #ffcb05;
+      color: #222;
+      border-radius: 5px;
+      padding: 15px 25px;
+      font-size: 16px;
+      margin: 10px;
+      border: 3px solid #f58220;
+      cursor: pointer;
+      transition: transform 0.2s;
+      position: relative;
+    }
+
+    button:hover {
+      transform: translateY(-3px);
+      background: #ffb347;
+    }
+
+    #yesButton, #noButton {
+      position: relative;
+    }
+
+    /* 🌟 Ventanas de mensaje dentro de la tarjeta */
+    .message {
+      position: absolute;
+      top: -50px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255,255,255,0.9);
+      color: #222;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-weight: bold;
+      box-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+      display: none;
+      z-index: 10;
+    }
+
+    /* 🌟 Corazones flotando */
+    .heart {
+      position: absolute;
+      font-size: 24px;
+      animation: float 2s ease-in forwards;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0) scale(1); opacity: 1; }
+      100% { transform: translateY(-100px) scale(1.5); opacity: 0; }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="card" id="game">
+  <h1>Hola corazón </h1>
+  <p>Vamos a jugar algo…</p>
+  <button onclick="nextStep(1)">START💌</button>
+  <div class="message" id="msg"></div>
+</div>
+
+<!-- 🎵 Sonidos -->
+<audio id="correctSound" preload="auto"><source src="correcto.mp3" type="audio/mpeg"></audio>
+<audio id="failSound" preload="auto"><source src="fallo.mp3" type="audio/mpeg"></audio>
+<audio id="clicSound" preload="auto"><source src="clic.mp3" type="audio/mpeg"></audio>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+<script>
+  const msgBox = document.getElementById('msg');
+
+  function lanzarConfeti() {
+    confetti({
+      particleCount: 100,
+      spread: 70,
+      origin: { y: 0.6 },
+      colors: ['#ff4d6d', '#ffb3c1', '#fff'],
+    });
+    lanzarCorazones();
+  }
+
+  function lanzarCorazones() {
+    for(let i=0;i<10;i++){
+      const heart = document.createElement('div');
+      heart.className = 'heart';
+      heart.style.left = (Math.random()*80 + 10) + '%';
+      heart.innerText = '💖';
+      document.body.appendChild(heart);
+      setTimeout(()=>heart.remove(),2000);
+    }
+  }
+
+  function mostrarMensaje(text) {
+    msgBox.innerText = text;
+    msgBox.style.display = 'block';
+    setTimeout(()=> msgBox.style.display='none',1000);
+  }
+
+  function correcta(siguiente) {
+    document.getElementById('correctSound').play();
+    document.getElementById('clicSound').play();
+    lanzarConfeti();
+    mostrarMensaje("💖 Correctooo 😍");
+    nextStep(siguiente);
+  }
+
+  function incorrecta() {
+    document.getElementById('failSound').play();
+    document.getElementById('clicSound').play();
+    mostrarMensaje("❌ Nooo, intenta otra vez");
+  }
+
+  function nextStep(step) {
+    document.getElementById('clicSound').play();
+    const game = document.getElementById("game");
+
+    if(step===1){
+      game.innerHTML = `
+        <h1>Pregunta 1 💭</h1>
+        <p>¿Dónde fue nuestra primera cita?</p>
+        <button onclick="correcta(2)">En Waffles and Coffee</button>
+        <button onclick="incorrecta()">En Al Súper 🛒</button>
+        <div class="message" id="msg"></div>
+      `;
+    }
+
+    if(step===2){
+      game.innerHTML = `
+        <h1>Pregunta 2 💗</h1>
+        <p>¿Me seguirías amando si un día me convierto en una cebolla?</p>
+        <button onclick="incorrecta()">No, que asco mejor nada</button>
+        <button onclick="correcta(3)">Ooooobvio que si 💕</button>
+        <div class="message" id="msg"></div>
+      `;
+    }
+
+    if(step===3){
+      game.innerHTML = `
+        <h1>Última pregunta 💘</h1>
+        <p>Esta sí es MUY importante…</p>
+        <h2>¿Quieres ser mi San Valentín? 🌹</h2>
+        <button id="yesButton">SÍ 💞</button>
+        <button id="noButton">NO 😳</button>
+        <div class="message" id="msg"></div>
+      `;
+
+      const yesBtn = document.getElementById('yesButton');
+      yesBtn.addEventListener('click',()=>{
+        document.getElementById('correctSound').play();
+        document.getElementById('clicSound').play();
+        lanzarConfeti();
+        mostrarMensaje("💖 SABÍA QUE DIRÍAS QUE SÍ, TE AMOOO 💖");
+      });
+
+      const noBtn = document.getElementById('noButton');
+      noBtn.addEventListener('mousemove',()=>{
+        const x=Math.random()*300;
+        const y=Math.random()*100;
+        noBtn.style.transform=`translate(${x}px,${y}px)`;
+      });
+      noBtn.addEventListener('click',()=>{mostrarMensaje("¡No puedes decir que no!");});
+    }
+  }
+</script>
+</body>
+</html>
